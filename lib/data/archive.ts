@@ -24,9 +24,4 @@ export const designArchive: ArchiveItem[] = [
   { title: "Silver iPhone", image: "/images/archive/silver-iphone.png", width: 1122, height: 1402 },
   { title: "Business Card — Front", image: "/images/archive/business-card-front.png", width: 1050, height: 600 },
   { title: "Business Card — Back", image: "/images/archive/business-card-back.png", width: 1050, height: 600 },
-  { title: "Post — 01", image: "/images/social/post1.png", width: 1080, height: 1080 },
-  { title: "Post — 02", image: "/images/social/post2.png", width: 1080, height: 1080 },
-  { title: "Post — 03", image: "/images/social/post3.png", width: 1080, height: 1080 },
-  { title: "Post — 04", image: "/images/social/post4.png", width: 1080, height: 1080 },
-  { title: "Post — 05", image: "/images/social/post5.png", width: 1080, height: 1080 },
 ];
