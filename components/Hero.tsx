@@ -2,13 +2,16 @@
 
 import { useEffect, useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { RotatingText } from "@/components/RotatingText";
+
+const ROLES = ["Creative Developer", "Graphic Designer", "Brand Builder"];
 
 export function Hero() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const word1Ref = useRef<HTMLDivElement>(null);
   const atifRef = useRef<HTMLDivElement>(null);
   const labsRef = useRef<HTMLDivElement>(null);
-  const subtitleRef = useRef<HTMLDivElement>(null);
+  const roleRef = useRef<HTMLDivElement>(null);
   const ruleRef = useRef<HTMLDivElement>(null);
   const eyebrowRef = useRef<HTMLParagraphElement>(null);
   const scrollCueRef = useRef<HTMLDivElement>(null);
@@ -19,7 +22,7 @@ export function Hero() {
         scrollTrigger: {
           trigger: sectionRef.current,
           start: "top top",
-          end: "+=250%",
+          end: "+=220%",
           scrub: 1,
           pin: true,
           anticipatePin: 1,
@@ -59,15 +62,11 @@ export function Hero() {
         { opacity: 1, y: 0, duration: 0.6 },
         2.1
       );
-
-      const subtitleLines = subtitleRef.current
-        ? Array.from(subtitleRef.current.children)
-        : [];
       tl.fromTo(
-        subtitleLines,
-        { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.7, stagger: 0.12, ease: "power2.out" },
-        2.2
+        roleRef.current,
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.6 },
+        2.25
       );
     }, sectionRef);
 
@@ -90,10 +89,13 @@ export function Hero() {
 
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_45%,rgba(212,175,55,0.09),transparent_70%)]" />
 
-      <div aria-hidden="true" className="relative flex flex-col items-center text-center">
+      <div
+        aria-hidden="true"
+        className="relative flex flex-col items-center pt-20 text-center sm:pt-16"
+      >
         <div
           ref={word1Ref}
-          className="font-display text-[18vw] leading-[0.82] text-ink sm:text-[16vw] lg:text-[11rem]"
+          className="font-display text-[16vw] leading-[0.82] text-ink sm:text-[14vw] lg:text-[9.5rem]"
         >
           AYAN
         </div>
@@ -101,13 +103,13 @@ export function Hero() {
         <div className="relative">
           <div
             ref={atifRef}
-            className="font-display text-[18vw] leading-[0.82] text-ink sm:text-[16vw] lg:text-[11rem]"
+            className="font-display text-[16vw] leading-[0.82] text-ink sm:text-[14vw] lg:text-[9.5rem]"
           >
             ATIF
           </div>
           <div
             ref={labsRef}
-            className="text-gradient-gold absolute inset-0 font-display text-[18vw] leading-[0.82] opacity-0 sm:text-[16vw] lg:text-[11rem]"
+            className="text-gradient-gold absolute inset-0 font-display text-[16vw] leading-[0.82] opacity-0 sm:text-[14vw] lg:text-[9.5rem]"
           >
             LABS
           </div>
@@ -120,12 +122,10 @@ export function Hero() {
         </p>
 
         <div
-          ref={subtitleRef}
-          className="mt-4 flex flex-col gap-1 font-heading text-base text-ink-muted sm:text-lg"
+          ref={roleRef}
+          className="mt-4 font-heading text-base text-ink-muted opacity-0 sm:text-lg"
         >
-          <span className="opacity-0">Creative Developer</span>
-          <span className="opacity-0">Graphic Designer</span>
-          <span className="opacity-0">Brand Builder</span>
+          <RotatingText items={ROLES} />
         </div>
       </div>
 

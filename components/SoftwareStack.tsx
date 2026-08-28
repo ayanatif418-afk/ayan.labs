@@ -16,6 +16,7 @@ export function SoftwareStack() {
           <h2 className="mt-4 font-heading text-4xl font-semibold text-ink sm:text-5xl">
             The Working Kit
           </h2>
+          <p className="mt-3 text-sm text-ink-faint">Hover a tool to see how it&apos;s used.</p>
         </RevealOnScroll>
       </div>
 
@@ -23,7 +24,7 @@ export function SoftwareStack() {
         {software.map((item, i) => (
           <motion.div
             key={item.name}
-            className="glass glass-edge flex flex-col items-center gap-3 rounded-2xl px-4 py-8"
+            className="glass glass-edge group relative flex aspect-square flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl px-3"
             animate={shouldReduceMotion ? undefined : { y: [0, -8, 0] }}
             transition={{
               duration: 4 + (i % 3),
@@ -31,9 +32,9 @@ export function SoftwareStack() {
               ease: "easeInOut",
               delay: i * 0.15,
             }}
-            whileHover={{ scale: 1.06, y: -12 }}
+            whileHover={{ scale: 1.05 }}
           >
-            <div className="relative h-10 w-10">
+            <div className="relative h-10 w-10 shrink-0 transition-opacity duration-300 group-hover:opacity-0">
               <Image
                 src={item.image}
                 alt={item.name}
@@ -42,9 +43,20 @@ export function SoftwareStack() {
                 className="object-contain"
               />
             </div>
-            <span className="text-center font-heading text-xs font-medium text-ink-muted">
+            <span className="text-center font-heading text-xs font-medium text-ink-muted transition-opacity duration-300 group-hover:opacity-0">
               {item.name}
             </span>
+
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-void/92 px-3 text-center opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
+              <span className="font-heading text-xs font-semibold text-gold">{item.name}</span>
+              <div className="flex flex-col gap-0.5">
+                {item.tags.map((tag) => (
+                  <span key={tag} className="font-heading text-[10px] leading-tight text-ink-muted">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
           </motion.div>
         ))}
       </div>

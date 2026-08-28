@@ -75,7 +75,7 @@ export const webProjects: WebProject[] = [
   {
     name: "Ayan Sub",
     description: "An earlier self-directed build, kept live as a marker of where this practice started.",
-    url: "https://ayansub.laovable.app",
+    url: "https://ayansub.lovable.app",
     stack: ["React", "Tailwind CSS"],
     image: null,
     width: 1918,

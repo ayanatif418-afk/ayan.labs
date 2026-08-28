@@ -1,35 +1,87 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { Download, X } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { certificates } from "@/lib/data/certificates";
 import { RevealOnScroll } from "@/components/RevealOnScroll";
+import { Lightbox } from "@/components/Lightbox";
 
 export function Achievements() {
   const [active, setActive] = useState<number | null>(null);
+  const [current, setCurrent] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (active === null) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActive(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [active]);
+  const scrollToIndex = (i: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const card = track.children[i] as HTMLElement | undefined;
+    if (!card) return;
+    track.scrollTo({ left: card.offsetLeft - track.offsetLeft, behavior: "smooth" });
+    setCurrent(i);
+  };
+
+  const onScroll = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    const cards = Array.from(track.children) as HTMLElement[];
+    let closest = 0;
+    let closestDist = Infinity;
+    cards.forEach((card, i) => {
+      const dist = Math.abs(card.offsetLeft - track.offsetLeft - track.scrollLeft);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closest = i;
+      }
+    });
+    setCurrent(closest);
+  };
 
   return (
     <section id="achievements" className="py-32 sm:py-40">
-      <div className="container-edge mx-auto max-w-3xl text-center">
-        <RevealOnScroll>
-          <span className="eyebrow">Achievements &amp; Recognition</span>
-          <h2 className="mt-4 font-heading text-4xl font-semibold text-ink sm:text-5xl">
-            Proof of Work
-          </h2>
-        </RevealOnScroll>
+      <div className="container-edge">
+        <div className="mx-auto flex max-w-6xl items-end justify-between gap-6">
+          <RevealOnScroll>
+            <span className="eyebrow">Achievements &amp; Recognition</span>
+            <h2 className="mt-4 font-heading text-4xl font-semibold text-ink sm:text-5xl">
+              Proof of Work
+            </h2>
+          </RevealOnScroll>
+          <div className="hidden gap-3 sm:flex">
+            <button
+              type="button"
+              onClick={() => scrollToIndex(Math.max(0, current - 1))}
+              aria-label="Previous certificate"
+              className="glass flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors duration-300 hover:text-gold disabled:opacity-30"
+              disabled={current === 0}
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollToIndex(Math.min(certificates.length - 1, current + 1))}
+              aria-label="Next certificate"
+              className="glass flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors duration-300 hover:text-gold disabled:opacity-30"
+              disabled={current === certificates.length - 1}
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div className="no-scrollbar container-edge mx-auto mt-16 flex max-w-6xl snap-x snap-mandatory gap-6 overflow-x-auto pb-4">
+      <div
+        ref={trackRef}
+        onScroll={onScroll}
+        role="region"
+        aria-label="Certificates carousel — use arrow keys or swipe to browse"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") scrollToIndex(Math.min(certificates.length - 1, current + 1));
+          if (e.key === "ArrowLeft") scrollToIndex(Math.max(0, current - 1));
+        }}
+        className="no-scrollbar container-edge mx-auto mt-16 flex max-w-6xl snap-x snap-mandatory gap-6 overflow-x-auto pb-4 focus-visible:outline-none"
+      >
         {certificates.map((cert, i) => (
           <button
             key={cert.title}
@@ -63,43 +115,30 @@ export function Achievements() {
         ))}
       </div>
 
+      <div className="mt-8 flex items-center justify-center gap-2">
+        {certificates.map((cert, i) => (
+          <button
+            key={cert.title}
+            type="button"
+            onClick={() => scrollToIndex(i)}
+            aria-label={`Go to certificate ${i + 1}: ${cert.title}`}
+            aria-current={current === i}
+            className={`h-1.5 rounded-full transition-all duration-300 ${
+              current === i ? "w-6 bg-gold" : "w-1.5 bg-ink/20 hover:bg-ink/40"
+            }`}
+          />
+        ))}
+      </div>
+
       {active !== null && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${certificates[active].title} — full certificate`}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-void/90 p-6 backdrop-blur-md"
-          onClick={() => setActive(null)}
-        >
-          <div className="absolute right-6 top-6 flex gap-3">
-            <a
-              href={certificates[active].image}
-              download
-              onClick={(e) => e.stopPropagation()}
-              aria-label={`Download ${certificates[active].title} certificate`}
-              className="glass flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors duration-300 hover:text-gold"
-            >
-              <Download size={18} />
-            </a>
-            <button
-              type="button"
-              onClick={() => setActive(null)}
-              aria-label="Close certificate view"
-              className="glass flex h-11 w-11 items-center justify-center rounded-full text-ink transition-colors duration-300 hover:text-gold"
-            >
-              <X size={20} />
-            </button>
-          </div>
-          <div className="relative max-h-[85vh] max-w-3xl" onClick={(e) => e.stopPropagation()}>
-            <Image
-              src={certificates[active].image}
-              alt={`${certificates[active].title} — full certificate`}
-              width={certificates[active].width}
-              height={certificates[active].height}
-              className="h-auto max-h-[85vh] w-auto rounded-lg object-contain"
-            />
-          </div>
-        </div>
+        <Lightbox
+          src={certificates[active].image}
+          alt={`${certificates[active].title} — full certificate`}
+          width={certificates[active].width}
+          height={certificates[active].height}
+          onClose={() => setActive(null)}
+          downloadable
+        />
       )}
     </section>
   );
